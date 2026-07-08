@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModeSwings — Every Mood. Every Swing.</title>
+<meta name="description" content="ModeSwings: a mood-driven music streaming experience with a playlist engine built on a Doubly Linked List.">
+
+<link rel="icon" href="images/default-cover.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= Loading screen ================= -->
+<div id="loading-screen">
+  <div class="load-logo">ModeSwings</div>
+  <div class="load-bars"><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+
+<div id="app">
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo-mark"><i class="fa-solid fa-wave-square"></i></div>
+      <div class="brand-text">
+        <strong>ModeSwings</strong>
+        <small>Every Mood. Every Swing.</small>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <span class="nav-label">Menu</span>
+      <a href="#" class="nav-item active" data-view="home"><i class="fa-solid fa-house"></i> Home</a>
+      <a href="#" class="nav-item" data-view="search-view"><i class="fa-solid fa-magnifying-glass"></i> Search</a>
+      <a href="#" class="nav-item" data-view="library"><i class="fa-solid fa-layer-group"></i> Library</a>
+      <a href="#" class="nav-item" data-view="favorites"><i class="fa-solid fa-heart"></i> Liked Songs</a>
+      <a href="#" class="nav-item" data-view="recent"><i class="fa-solid fa-clock-rotate-left"></i> Recently Played</a>
+      <a href="#" class="nav-item" data-view="stats"><i class="fa-solid fa-chart-simple"></i> Statistics</a>
+      <a href="#" class="nav-item" data-view="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+    </nav>
+
+    <nav class="nav-group">
+      <span class="nav-label">Playlist Engine</span>
+      <a href="#dll-panel" class="nav-item"><i class="fa-solid fa-diagram-project"></i> DLL Visualizer</a>
+      <a href="#" class="nav-item" id="nav-recycle"><i class="fa-solid fa-trash-can-arrow-up"></i> Recently Deleted</a>
+    </nav>
+
+    <div class="sidebar-cta">
+      <button class="btn-pill" id="btn-create-playlist"><i class="fa-solid fa-plus"></i> Create Playlist</button>
+      <button class="btn-pill primary" id="btn-upload"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Song</button>
+    </div>
+  </aside>
+
+  <!-- ================= Main ================= -->
+  <main class="main" id="main">
+
+    <div class="topbar">
+      <button class="icon-btn" id="btn-menu-toggle" title="Menu" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="searchbar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-input" placeholder="Search songs, artists, albums, genres… (Ctrl+F)">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-mode-toggle" title="Dark / Light mode"><i class="fa-solid fa-moon"></i></button>
+        <button class="icon-btn" id="btn-timer" title="Sleep timer"><i class="fa-regular fa-clock"></i></button>
+        <button class="icon-btn" id="btn-queue" title="Queue"><i class="fa-solid fa-list"></i></button>
+      </div>
+    </div>
+
+    <!-- ============ Hero ============ -->
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="notes-field" id="notes-field"></div>
+      <div class="hero-eyebrow"><span class="dot"></span> Now streaming a doubly linked playlist</div>
+      <h1 class="hero-title">Feel Every <span class="grad">Beat</span></h1>
+      <p class="hero-sub">Your music changes with your mood. ModeSwings threads every track through a live doubly linked list — traverse it forward, backward, or watch it reshuffle in real time.</p>
+      <div class="hero-eq"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </section>
+
+    <!-- ============ DLL Visualization ============ -->
+    <div class="dll-panel" id="dll-panel">
+      <div class="dll-title"><i class="fa-solid fa-diagram-project"></i> Live Doubly Linked List — head ↔ current ↔ tail</div>
+      <div class="dll-track" id="dll-track"><!-- populated by script.js --></div>
+    </div>
+
+    <!-- ============ Toolbar: sort / filter chips ============ -->
+    <section class="section" style="padding-top:0; padding-bottom:14px;">
+      <div class="section-head">
+        <h2 id="view-title">Your Library</h2>
+        <span class="count-pill" id="song-count">Total Songs : 0</span>
+      </div>
+      <div class="chip-row" id="sort-chips">
+        <button class="chip active" data-sort="recent">Recently Added</button>
+        <button class="chip" data-sort="alphabetical">Alphabetical</button>
+        <button class="chip" data-sort="duration">Duration</button>
+        <button class="chip" data-sort="artist">Artist</button>
+        <button class="chip" data-sort="favorites">Favorites</button>
+        <span style="flex:1"></span>
+        <button class="chip" id="btn-shuffle" title="Shuffle (maintains DLL integrity)"><i class="fa-solid fa-shuffle"></i> Shuffle</button>
+        <button class="chip" id="btn-reverse" title="Reverse the linked list"><i class="fa-solid fa-arrow-right-arrow-left"></i> Reverse</button>
+        <button class="chip" id="btn-clear-all" title="Delete entire playlist"><i class="fa-solid fa-trash"></i> Clear All</button>
+      </div>
+    </section>
+
+    <!-- ============ Song grid ============ -->
+    <section class="section" id="song-section">
+      <div class="song-grid" id="song-grid"><!-- song cards injected here --></div>
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-icon"><i class="fa-solid fa-music"></i></div>
+        <h3>No Songs Yet</h3>
+        <p>Upload a track to bring this playlist's linked list to life.</p>
+        <button class="btn primary" id="btn-empty-upload">Upload Song</button>
+      </div>
+    </section>
+
+    <!-- ============ Stats dashboard ============ -->
+    <section class="section" id="stats-section">
+      <div class="section-head"><h2>Statistics Dashboard</h2></div>
+      <div class="stats-grid" id="stats-grid"><!-- stat cards injected here --></div>
+    </section>
+
+    <div style="height:20px"></div>
+  </main>
+
+  <!-- ================= Bottom Player ================= -->
+  <footer class="player">
+    <div class="player-track">
+      <img id="player-cover" src="images/default-cover.svg" alt="">
+      <div class="meta">
+        <strong id="player-name">Nothing playing</strong>
+        <span id="player-artist">Pick a song to start</span>
+      </div>
+      <button class="fav-btn" id="player-fav" title="Favorite"><i class="fa-regular fa-heart"></i></button>
+    </div>
+
+    <div class="player-center">
+      <div class="transport">
+        <button id="btn-shuffle-mini" title="Shuffle"><i class="fa-solid fa-shuffle"></i></button>
+        <button id="btn-prev" title="Previous (←)"><i class="fa-solid fa-backward-step"></i></button>
+        <button class="play-main" id="btn-play" title="Play / Pause (Space)"><i class="fa-solid fa-play"></i></button>
+        <button id="btn-next" title="Next (→)"><i class="fa-solid fa-forward-step"></i></button>
+        <button id="btn-repeat" title="Repeat"><i class="fa-solid fa-repeat"></i></button>
+      </div>
+      <div class="progress-row">
+        <time id="time-current">0:00</time>
+        <div class="progress-track" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <time id="time-remaining">0:00</time>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <button id="btn-lyrics" title="Lyrics"><i class="fa-solid fa-align-left"></i></button>
+      <button id="btn-queue-2" title="Queue"><i class="fa-solid fa-list-ul"></i></button>
+      <div class="volume-row">
+        <button id="btn-mute" title="Mute"><i class="fa-solid fa-volume-high"></i></button>
+        <div class="volume-track" id="volume-track"><div class="volume-fill" id="volume-fill"></div></div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ================= Context menu ================= -->
+<div class="context-menu" id="context-menu">
+  <button data-action="play"><i class="fa-solid fa-play"></i> Play</button>
+  <button data-action="favorite"><i class="fa-regular fa-heart"></i> Favorite</button>
+  <button data-action="details"><i class="fa-solid fa-circle-info"></i> Details</button>
+  <button data-action="rename"><i class="fa-solid fa-pen"></i> Rename</button>
+  <hr>
+  <button data-action="share"><i class="fa-solid fa-share-nodes"></i> Share</button>
+  <button data-action="download"><i class="fa-solid fa-download"></i> Download</button>
+  <hr>
+  <button data-action="delete"><i class="fa-solid fa-trash"></i> Delete</button>
+</div>
+
+<!-- ================= Toasts ================= -->
+<div class="toast-stack" id="toast-stack"></div>
+
+<!-- ================= Upload modal ================= -->
+<div class="modal-backdrop" id="upload-modal">
+  <div class="modal">
+    <h3>Upload a Song</h3>
+    <p class="hint">MP3, WAV, or OGG. Dropping a file creates a new node and appends it to the tail of the playlist.</p>
+    <div class="dropzone" id="dropzone">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <p>Drag &amp; drop audio here, or click to browse</p>
+      <input type="file" id="file-input" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg" hidden multiple>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="upload-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Details modal ================= -->
+<div class="modal-backdrop" id="details-modal">
+  <div class="modal" id="details-body">
+    <!-- filled dynamically -->
+  </div>
+</div>
+
+<!-- ================= Confirm delete modal ================= -->
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal">
+    <h3 id="confirm-title">Delete this song?</h3>
+    <p class="hint" id="confirm-body">This reconnects its neighboring nodes. You can undo from the toast.</p>
+    <div class="modal-actions">
+      <button class="btn" id="confirm-cancel">Cancel</button>
+      <button class="btn primary" id="confirm-ok">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="dll.js"></script>
+<script src="playlist.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
